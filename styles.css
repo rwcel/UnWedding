@@ -1,0 +1,566 @@
+/* 기본 리셋 및 변수 */
+:root {
+  --bg-color: #f7f3ed;
+  --text-color: #4a4a4a;
+  --primary-color: #d4a373;
+  --secondary-color: #faedcd;
+  --accent-color: #6a5d4d;
+  --envelope-glow: #e9c46a;
+  --font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --modal-bg: rgba(0, 0, 0, 0.4);
+  --hotspot-bg: rgba(255, 255, 255, 0.3);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  overscroll-behavior: none;
+  line-height: 1.6;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* 유틸리티 버튼 */
+.ui-btn {
+  background-color: var(--primary-color);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 25px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s, background-color 0.2s;
+  touch-action: manipulation;
+}
+
+.ui-btn:active {
+  transform: scale(0.95);
+}
+
+.ui-btn.secondary {
+  background-color: var(--secondary-color);
+  color: var(--accent-color);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+/* 방 장면 */
+#room-scene {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  /* 모바일 브라우저 툴바 보정 (dvhd 호환 고려 시 100dvh) */
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.room-header {
+  position: absolute;
+  top: env(safe-area-inset-top, 20px);
+  margin-top: 20px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+}
+
+.clue-progress {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(5px);
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-weight: 700;
+  color: var(--accent-color);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  font-size: 1rem;
+}
+
+.clue-progress #clue-count {
+  color: var(--primary-color);
+  font-size: 1.1rem;
+}
+
+.room-container {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  /* 비율 고정 없이 브라우저/기기 크기에 맞춰 최대화 */
+  height: 100%;
+  max-height: 800px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.room-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* 세로 화면을 가득 채우도록 */
+  pointer-events: none;
+}
+
+/* 핫스팟 컨테이너를 가로세로 중앙 정렬시 비율 유지용 영역일 경우 사용
+   여기서는 배경과 일치시키기 위해 100% 사용 */
+#hotspots-container {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; /* 자식 요소는 보이되 클릭 통과 */
+}
+
+/* 핫스팟 (클릭 영역) */
+.hotspot {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: 50%;
+  background-color: var(--hotspot-bg);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+  animation: pulse 2.5s infinite ease-in-out;
+  /* 시각적 크기 */
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%); /* 기준 좌표를 중앙으로 정렬 */
+}
+
+/* 터치 영역(Hit Area) 넉넉하게 보장 */
+.hotspot::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+@keyframes pulse {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+  50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; border-color: #fff; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+}
+
+.hotspot.found {
+  background-color: rgba(212, 163, 115, 0.2);
+  border-color: rgba(212, 163, 115, 0.6);
+  animation: none;
+}
+
+/* 중앙 봉투 연출 */
+.envelope-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 40%;
+  max-width: 180px;
+  z-index: 5;
+  transition: all 0.5s ease;
+}
+
+.envelope-btn img {
+  width: 100%;
+  display: block;
+}
+
+/* JS에서 progress 개수에 따라 inline style로 filter 및 opacity 조정 */
+.envelope-btn.disabled {
+  pointer-events: none;
+}
+
+.envelope-btn.active {
+  animation: float 4s ease-in-out infinite, envelope-glow 2s infinite alternate;
+  pointer-events: auto;
+  opacity: 1;
+  filter: none;
+  cursor: pointer;
+}
+
+@keyframes float {
+  0% { transform: translate(-50%, -50%); }
+  50% { transform: translate(-50%, -55%); }
+  100% { transform: translate(-50%, -50%); }
+}
+
+@keyframes envelope-glow {
+  from { filter: drop-shadow(0 0 5px rgba(233, 196, 106, 0.5)); }
+  to { filter: drop-shadow(0 0 25px rgba(233, 196, 106, 1)); }
+}
+
+/* 완료 메시지 */
+#completion-message {
+  position: absolute;
+  bottom: env(safe-area-inset-bottom, 40px);
+  margin-bottom: 40px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-weight: 600;
+  color: var(--accent-color);
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+  animation: fade-in-up 0.6s ease forwards;
+  max-width: 90%;
+  word-break: keep-all;
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 모달 팝업 */
+.modal {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: var(--modal-bg);
+  backdrop-filter: blur(2px); /* 가벼운 블러 효과 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.modal.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.modal-content {
+  background-color: #fff;
+  padding: 35px 25px 25px;
+  border-radius: 16px;
+  width: 85%;
+  max-width: 380px;
+  position: relative;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+  transform: translateY(0);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.modal.hidden .modal-content {
+  transform: translateY(30px);
+}
+
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 28px;
+  line-height: 1;
+  color: #aaa;
+  padding: 5px;
+  transition: color 0.2s;
+}
+
+.close-btn:active {
+  color: #333;
+}
+
+#clue-title {
+  color: var(--accent-color);
+  margin-bottom: 12px;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+#clue-text {
+  margin-bottom: 25px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  word-break: keep-all;
+  color: #333;
+}
+
+.highlight-number {
+  font-size: 1.6rem;
+  color: var(--primary-color);
+  font-weight: 800;
+  line-height: 1;
+  display: inline-block;
+  margin: 0 4px;
+}
+
+/* 카드 퀴즈 영역 (3D Flip) */
+#card-flip-container {
+  margin-bottom: 20px;
+  perspective: 1000px;
+}
+
+.flip-card {
+  width: 100%;
+  height: 180px;
+  background-color: transparent;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.flip-card-inner.flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-card-front, .flip-card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border-radius: 12px;
+  background: #fdfbf7;
+  border: 1px solid var(--secondary-color);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.flip-card-front p, .flip-card-back p {
+  color: var(--accent-color);
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-bottom: 15px;
+  word-break: keep-all;
+}
+
+.flip-card-back {
+  transform: rotateY(180deg);
+  background: #fffdfa;
+  border-color: var(--primary-color);
+}
+
+.clue-hint {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px dashed var(--secondary-color);
+}
+
+.clue-hint span {
+  font-size: 0.9rem;
+  color: #888;
+}
+
+.clue-hint strong {
+  color: var(--primary-color);
+  font-size: 1.1rem;
+  margin-left: 5px;
+}
+
+/* 청첩장 씬 */
+#invitation-scene {
+  width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--bg-color);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.invitation-container {
+  max-width: 600px;
+  margin: 0 auto;
+  background: #fff;
+  min-height: 100%;
+  padding: 60px 25px;
+  box-shadow: 0 0 30px rgba(0,0,0,0.03);
+  text-align: center;
+}
+
+.invitation-header {
+  margin-bottom: 50px;
+}
+
+.names {
+  font-size: 2.2rem;
+  color: var(--accent-color);
+  margin-bottom: 15px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.heart {
+  color: var(--primary-color);
+  font-size: 1.5rem;
+  margin: 0 5px;
+}
+
+.date {
+  font-size: 1.15rem;
+  color: #777;
+  letter-spacing: 0.5px;
+}
+
+.greeting {
+  margin-bottom: 50px;
+  line-height: 2.2;
+  color: #444;
+  font-size: 1.05rem;
+  padding: 0 10px;
+  word-break: keep-all;
+}
+
+.location-info {
+  margin-bottom: 50px;
+}
+
+#location-name {
+  color: var(--accent-color);
+  font-size: 1.4rem;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+#location-address {
+  color: #666;
+  font-size: 0.95rem;
+}
+
+.placeholder-map {
+  width: 100%;
+  height: 240px;
+  background-color: #f5f5f5;
+  border: 1px solid #eaeaea;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  margin-top: 20px;
+  border-radius: 12px;
+}
+
+.contact-section, .account-section {
+  margin-bottom: 50px;
+}
+
+h3 {
+  color: var(--primary-color);
+  font-size: 1.1rem;
+  margin-bottom: 20px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.contact-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.phone-link {
+  display: inline-block;
+  width: 100%;
+  max-width: 300px;
+  color: var(--text-color);
+  text-decoration: none;
+  background: var(--bg-color);
+  padding: 14px;
+  border-radius: 25px;
+  font-weight: 500;
+  border: 1px solid var(--secondary-color);
+  transition: background 0.2s;
+}
+
+.phone-link:active {
+  background: var(--secondary-color);
+}
+
+.account-section p {
+  margin-bottom: 12px;
+  color: #555;
+  font-size: 0.95rem;
+  background: #fafafa;
+  padding: 12px;
+  border-radius: 8px;
+  letter-spacing: 0.5px;
+}
+
+#back-to-room-btn {
+  margin-top: 30px;
+  margin-bottom: 40px;
+}
+
+/* 고정 하단 바 */
+.bottom-action-bar {
+  position: fixed;
+  bottom: env(safe-area-inset-bottom, 20px);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px; /* 버튼이 2개일 때 간격 */
+  z-index: 50;
+  padding-bottom: 20px;
+  pointer-events: none;
+}
+
+.main-action-btn, .bottom-action-bar .secondary {
+  pointer-events: auto;
+}
+
+.main-action-btn {
+  pointer-events: auto;
+  font-size: 1.1rem;
+  padding: 14px 28px;
+  border-radius: 30px;
+  box-shadow: 0 6px 15px rgba(212, 163, 115, 0.4);
+  background-color: var(--primary-color);
+  color: #fff;
+  transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+  font-weight: 700;
+}
+
+.main-action-btn:active {
+  transform: translateY(2px) scale(0.98);
+  box-shadow: 0 2px 8px rgba(212, 163, 115, 0.4);
+}
+
+
+/* Reduced Motion (디바이스 설정 배려) */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" viewBox="0 0 200 150">
+  <!-- 일반 봉투 -->
+  <rect x="10" y="10" width="180" height="130" fill="#fcf9f2" stroke="#d1b894" stroke-width="6" rx="6" />
+  <path d="M 10 10 L 100 85 L 190 10" fill="none" stroke="#d1b894" stroke-width="6" stroke-linejoin="round"/>
+</svg>

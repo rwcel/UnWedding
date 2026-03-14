@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  
+  <!-- 모바일 웹앱 설정 -->
+  <meta name="theme-color" content="#f7f3ed">
+  <link rel="apple-touch-icon" href="assets/images/room_placeholder.svg">
+
+  <!-- 소셜 공유 (카카오톡, 문자 등) 메타 태그 -->
+  <meta property="og:title" content="김연우 & 남서연 결혼합니다">
+  <meta property="og:description" content="2027년 10월 17일 일요일 낮 12시, 저희의 시작을 축복해 주세요.">
+  <meta property="og:image" content="assets/images/room_placeholder.svg">
+  <meta property="og:type" content="website">
+
+  <title>우리 결혼합니다</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- 메인 탐색 방 -->
+  <section id="room-scene">
+    <header class="room-header">
+      <!-- 이전에 있던 재시작 버튼은 하단으로 이동됨 -->
+      <!-- 상단에 단서 진행 상태를 보여주는 부분 추가 -->
+      <div id="clue-progress" class="clue-progress">
+        단서 <span id="clue-count">0</span>/<span id="clue-total">5</span>
+      </div>
+    </header>
+
+    <!-- 고정된 하단 액션 바 -->
+    <div id="bottom-action-bar" class="bottom-action-bar">
+      <button id="skip-btn" class="ui-btn main-action-btn">바로 청첩장 보기</button>
+      <button id="reset-btn" class="ui-btn secondary hidden">다시 탐색하기</button>
+    </div>
+
+    <div class="room-container">
+      <!-- 배경 이미지 -->
+      <img src="assets/images/room_placeholder.svg" alt="방 배경" class="room-bg" id="room-bg">
+      
+      <!-- 핫스팟 (JS에서 동적 생성) -->
+      <div id="hotspots-container"></div>
+      
+      <!-- 완료 후 보여지는 봉투 -->
+      <button id="main-envelope" class="envelope-btn disabled">
+        <img src="assets/images/envelope_idle.svg" alt="봉투 이미지" id="envelope-img">
+      </button>
+    </div>
+    
+    <div id="completion-message" class="hidden"></div>
+  </section>
+
+  <!-- 단서 팝업 모달 -->
+  <div id="clue-modal" class="modal hidden">
+    <div class="modal-content">
+      <button id="close-clue-btn" class="close-btn" aria-label="닫기">&times;</button>
+      <h3 id="clue-title"></h3>
+      <p id="clue-text"></p>
+      
+      <!-- 보드게임 카드용 (3D 앞뒷면) -->
+      <div id="card-flip-container" class="hidden">
+        <div class="flip-card">
+          <div class="flip-card-inner" id="flip-card-inner">
+            <div class="flip-card-front">
+              <p id="clue-card-front-text"></p>
+              <button id="flip-card-btn" class="ui-btn secondary">카드 뒤집기</button>
+            </div>
+            <div class="flip-card-back">
+              <p id="clue-back-text"></p>
+              <button id="flip-card-back-btn" class="ui-btn secondary">다시 뒤집기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="clue-hint">
+        <span>획득 단서: </span><strong id="clue-hint-text"></strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- 메인 청첩장 -->
+  <section id="invitation-scene" class="hidden">
+    <div class="invitation-container">
+      <header class="invitation-header">
+        <h1 class="names"><span id="groom-name"></span> <span class="heart">&</span> <span id="bride-name"></span></h1>
+        <p class="date" id="invitation-date"></p>
+      </header>
+
+      <div class="greeting">
+        <p id="greeting-text"></p>
+      </div>
+
+      <div class="location-info">
+        <h2 id="location-name"></h2>
+        <p id="location-address"></p>
+        <div class="placeholder-map">
+          [지도 영역]<br>
+          <small>실제 지도 이미지나 카카오맵 API 연동</small>
+        </div>
+      </div>
+
+      <div class="contact-section">
+        <h3>연락처</h3>
+        <div class="contact-buttons">
+          <a href="#" id="groom-phone" class="phone-link">신랑에게 연락하기</a>
+          <a href="#" id="bride-phone" class="phone-link">신부에게 연락하기</a>
+        </div>
+      </div>
+
+      <div class="account-section">
+        <h3>마음 전하실 곳</h3>
+        <p id="groom-account"></p>
+        <p id="bride-account"></p>
+      </div>
+      
+      <button id="back-to-room-btn" class="ui-btn secondary">방으로 돌아가기</button>
+    </div>
+  </section>
+
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

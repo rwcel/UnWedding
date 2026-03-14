@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" viewBox="0 0 200 150">
+  <!-- 활성화되어 빛나는 봉투 -->
+  <rect x="14" y="14" width="172" height="122" fill="#fff9dd" stroke="#ffb703" stroke-width="8" rx="6" />
+  <path d="M 14 14 L 100 85 L 186 14" fill="none" stroke="#ffb703" stroke-width="8" stroke-linejoin="round"/>
+  
+  <!-- 예쁜 씰 장식 추가 완성 -->
+  <circle cx="100" cy="85" r="14" fill="#e63946" stroke="#fff" stroke-width="3" />
+  <text x="100" y="90" font-family="serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">♥</text>
+  
+  <circle cx="100" cy="85" r="25" fill="none" stroke="#e63946" stroke-width="1" stroke-dasharray="4 4" />
+</svg>
